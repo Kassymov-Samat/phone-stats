@@ -174,7 +174,7 @@ const kpi = (l, v, s = "") => `<div class="kpi"><div class="l">${l}</div><div cl
 function bars(items) {   // [{label, value, tip, click, we}]
   const max = Math.max(1, ...items.map(i => i.value));
   return `<div class="bars">${items.map((i, n) => `<div class="b ${i.click ? "click" : ""} ${i.we ? "we" : ""}" data-n="${n}" data-tip="${esc(i.tip)}">
-    <i style="height:${(i.value / max * 100).toFixed(1)}%"></i><span>${esc(i.label)}</span></div>`).join("")}</div>`;
+    <i style="height:${(i.value / max * 100).toFixed(1)}%"></i><span>${esc(i.label) || "&nbsp;"}</span></div>`).join("")}</div>`;
 }
 function wireBars(root, items) {
   root.querySelectorAll(".bars .b").forEach(el => {
