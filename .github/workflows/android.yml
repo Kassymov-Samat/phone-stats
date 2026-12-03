@@ -1,0 +1,36 @@
+name: Android APK
+on:
+  push:
+    branches: [main]
+    paths: ['android/**', '.github/workflows/android.yml']
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Build APK
+        working-directory: android
+        env:
+          KS_PASS: ${{ secrets.KS_PASS }}
+          KS_B64: ${{ secrets.KS_B64 }}
+        run: |
+          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.p12"
+          export KS_PATH="$RUNNER_TEMP/release.p12"
+          gradle --no-daemon assembleRelease
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk MyPhone.apk
+          gh release delete latest -y --cleanup-tag || true
+          gh release create latest MyPhone.apk -t "Мой телефон — приложение для Android" -n "Сборка ${{ github.run_number }}. Скачайте MyPhone.apk на телефон и установите."
